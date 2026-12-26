@@ -16,7 +16,7 @@ if [ -f /volume/db/passdb.dump ]; then
 fi
 
 if [ -f /volume/db/user.back ]; then
-    while IFS=: read -r user uid; do
+    while IFS=: read -r user uid other; do
         adduser -D -u "$uid" -G "$ACCOUNT_NAME" -s /sbin/nologin "$user"
         echo "Added user $user with UID $uid"
     done < /volume/db/user.back
