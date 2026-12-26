@@ -1,9 +1,5 @@
-#!/bin/bash
-CONF="/etc/samba/smb-user.conf"
-
 smb_user=""
 smb_pass=""
-smb_group="samba"
 
 add_user() {
 	while getopts ":u:p:h" OPT; do
@@ -34,11 +30,11 @@ add_user() {
 		exit 1
 	fi
 
-	adduser -D -G "$smb_group" -s /sbin/nologin $smb_user
+	adduser -D -G "$ACCOUNT_NAME" -s /sbin/nologin $smb_user
 	echo -e "$smb_pass\n$smb_pass" |
-		pdbedit --create --password-from-stdin \
-			--user $smb_user \
-			--configfile $CONF
+		pdbedit --configfile $CONF \
+			--create --password-from-stdin \
+			--user $smb_user
 }
 
 rm_user() {
@@ -63,7 +59,7 @@ rm_user() {
 		exit 1
 	fi
 
-	pdbedit -x -u $smb_user --configfile $CONF
+	pdbedit --configfile $CONF --delete --user $smb_user
 	deluser --remove-home $smb_user
 }
 
@@ -91,7 +87,5 @@ show) ;;
 	;;
 esac
 
-tdbdump /volume/db/passdb.tdb > /volume/db/passdb.tdb.back
-pdbedit --list --configfile $CONF | cut -d: -f1,2 > /volume/db/user.back
-
-pdbedit -L --configfile $CONF
+tdbdump /volume/db/passdb.tdb > /volume/db/passdb.dump
+pdbedit --configfile $CONF --list |tee /volume/db/user.back

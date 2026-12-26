@@ -1,13 +1,13 @@
 FROM alpine
 
-RUN apk update
-RUN apk upgrade
+RUN apk update && \
+    apk upgrade && \
+    apk add samba-common-tools \
+        samba-server \
+        tdb && \
+    apk cache clean
 
-RUN apk add --no-cache bash tzdata samba tdb
-RUN addgroup samba
-RUN adduser -D smb_manager
-
-COPY ["config/*", "/usr/local/lib/conf/"]
+COPY ["config/*", "/usr/local/share/conf/"]
 COPY ["run.sh", "smbuser", "/usr/local/bin/"]
 
 RUN chmod +x /usr/local/bin/*
