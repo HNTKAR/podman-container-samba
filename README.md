@@ -34,8 +34,6 @@ cd $HOME/podman/podman-container-samba
 sudo firewall-cmd --permanent --new-service=user-samba
 sudo firewall-cmd --permanent --service=user-samba --add-port=44445/tcp
 sudo firewall-cmd --permanent --add-service=user-samba
-
-# 設定を反映
 sudo firewall-cmd --reload
 
 # 開放されているポートを確認する場合
@@ -47,6 +45,10 @@ sudo firewall-cmd --reload
 Quadlet の定義ファイルをユーザ用の systemd ディレクトリにコピーし、ビルドとコンテナを順に起動します。
 
 ```bash
+# Podman v5.6.0 以降
+podman quadlet install Quadlet/*
+
+# Podman v5.6.0 未満
 mkdir -p $HOME/.config/containers/systemd/
 cp Quadlet/* $HOME/.config/containers/systemd/
 systemctl --user daemon-reload
@@ -61,5 +63,5 @@ Podman CLI でイメージをビルドし、コンテナを起動します。
 
 ```bash
 podman build --tag samba .
-podman run --detach --rm --replace --env-file .env --mount type=volume,source=samba,destination=/volume --name samba --publish 44445:445/tcp samba
+podman run --detach --replace --rm --env-file .env --mount type=bind,source=$HOME/podman/podman-container-samba/data,destination=/data --mount type=volume,source=samba,destination=/volume --name samba --publish 44445:445/tcp samba
 ```
