@@ -1,5 +1,5 @@
 [Build]
 ImageTag=samba
 ServiceName=pb-samba
-SetWorkingDirectory=%h/samba
+SetWorkingDirectory=%h/podman/podman-container-samba
 File=Containerfile

@@ -1,7 +1,8 @@
 [Container]
 ServiceName=pc-samba
 ContainerName=samba
-Image=localhost/samba
-Pod=file.pod
+Image=localhost/samba:latest
 AutoUpdate=local
+PublishPort=44445:445
+EnvironmentFile=%h/podman/podman-container-samba/.env
 Mount=type=volume,source=samba.volume,destination=/volume

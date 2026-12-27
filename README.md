@@ -1,41 +1,65 @@
-# samba container
+# Samba Container
 
-|名称|値|備考|
-|:-:|:-:|:-:|
-|コンテナ名|samba||
-|ボリューム名|samba|samba.volumeで指定|
-|netbios port|13137-13138/udp|sambaコンテナ内で指定|
-|samba port|44445/tcp, 13139/tcp|sambaコンテナ内で指定|
+Podman で動作する Samba コンテナの設定と起動手順です。
 
-## 実行スクリプト
+## 設定
 
-### 共通
+Quadlet を使用する場合の主な設定です。
 
-```sh
-cd Path/to/podman-container-samba
-sudo firewall-cmd --permanent --new-service=user-samba
-sudo firewall-cmd --permanent --service=user-samba --add-port=44445/tcp
-sudo firewall-cmd --permanent --service=user-samba --add-port=13139/tcp
-sudo firewall-cmd --permanent --service=user-samba --add-port=13137-13138/udp
-sudo firewall-cmd --permanent --add-service=user-samba
+| 項目 | 値 | 指定箇所 |
+| --- | --- | --- |
+| イメージ名 | `samba` | `Quadlet/samba.build` |
+| コンテナ名 | `samba` | `Quadlet/samba.container` |
+| ボリューム名 | `samba` | `Quadlet/samba.volume` |
+| Samba ポート | ホスト `44445/tcp` → コンテナ `445/tcp` | `Quadlet/samba.container` |
 
-sudo firewall-cmd --reload
+## 起動手順
+
+### 1. リポジトリを取得
+
+```bash
+cd $HOME/podman
+gh repo clone HNTKAR/podman-container-samba
 ```
 
-### Quadlet使用時
+クローン先のパスを変更する場合は、`Quadlet/samba.build` の `SetWorkingDirectory` も変更してください。
 
-```sh
+### 2. ファイアウォールでポートを開放
+
+```bash
+# リポジトリのルートディレクトリに移動
+cd $HOME/podman/podman-container-samba
+
+# Samba 用のサービスを作成し、ポートを開放
+sudo firewall-cmd --permanent --new-service=user-samba
+sudo firewall-cmd --permanent --service=user-samba --add-port=44445/tcp
+sudo firewall-cmd --permanent --add-service=user-samba
+
+# 設定を反映
+sudo firewall-cmd --reload
+
+# 開放されているポートを確認する場合
+# sudo firewall-cmd --info-service=user-samba
+```
+
+### 3. Quadlet を使用する場合
+
+Quadlet の定義ファイルをユーザ用の systemd ディレクトリにコピーし、ビルドとコンテナを順に起動します。
+
+```bash
 mkdir -p $HOME/.config/containers/systemd/
 cp Quadlet/* $HOME/.config/containers/systemd/
 systemctl --user daemon-reload
 
-systemctl --user start podman_build_samba
-systemctl --user start podman_container_samba
+systemctl --user start pb-samba
+systemctl --user start pc-samba
 ```
 
-### Quadlet非使用時
+### 4. Quadlet を使用しない場合
+
+Podman CLI でイメージをビルドし、コンテナを起動します。
 
 ```bash
-podman build --tag samba --file samba/Dockerfile .
-podman run --name samba --publish 13137-13138:13137-13138/udp --publish 13139:13139/tcp --publish 44445:44445/tcp --mount type=volume,source=samba,destination=/V --detach --replace samba
+podman build --tag samba .
+podman run --detach --rm --replace --env-file .env --mount type=volume,source=samba,destination=/volume --name samba --publish 44445:445/tcp samba
 ```
