@@ -18,6 +18,7 @@ Quadlet を使用する場合の主な設定です。
 ### 1. リポジトリを取得
 
 ```bash
+mkdir -p $HOME/podman
 cd $HOME/podman
 gh repo clone HNTKAR/podman-container-samba
 ```
