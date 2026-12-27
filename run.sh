@@ -7,7 +7,6 @@ adduser -D -H -s /sbin/nologin $ACCOUNT_NAME
 # fetch and consolidate Samba user configuration
 mv /usr/local/share/conf/smb-user.conf $CONF
 cat /usr/local/share/conf/* >> $CONF
-sed -i "s/ACCOUNT_NAME/$ACCOUNT_NAME/g" $CONF
 
 # Prepare the Samba passdb.tdb file for use
 if [ -f /volume/db/passdb.dump ]; then
