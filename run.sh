@@ -1,21 +1,25 @@
-#!/bin/bash
+#!/bin/sh
+mkdir -p /volume/data /volume/db /volume/log $(dirname "$CONF")
+chmod -R 777 /volume/data /volume/db /volume/log $(dirname "$CONF")
 
-mkdir -p /V/{conf,db,logs}
-chown $(id -u):$(id -u) -R /V/{conf,db,logs}
-chmod 777 -R /V/{conf,db,logs}
+adduser -D -H -s /sbin/nologin $ACCOUNT_NAME
 
-if [ -f /V/db/passwd.bak ]; then
-	sed -i -e "/\/home\//d" /etc/passwd
-	while IFS=: read -r user pass uid other; do
-		adduser -D -u "$uid" -G samba -s /sbin/nologin "$user"
-	done </V/db/passwd.bak
+# fetch and consolidate Samba user configuration
+mv /usr/local/share/conf/smb-user.conf $CONF
+cat /usr/local/share/conf/* >> $CONF
+
+# Prepare the Samba passdb.tdb file for use
+if [ -f /volume/db/passdb.dump ]; then
+    rm -f /volume/db/passdb.tdb
+    tdbrestore /volume/db/passdb.tdb < /volume/db/passdb.dump
 fi
 
-if [ -f /V/db/passdb.tdb ]; then
-	cp /V/db/passdb.tdb /usr/local/lib/passdb.tdb
+if [ -f /volume/db/user.back ]; then
+    while IFS=: read -r user uid other; do
+        adduser -D -u "$uid" -G "$ACCOUNT_NAME" -s /sbin/nologin "$user"
+        echo "Added user $user with UID $uid"
+    done < /volume/db/user.back
 fi
 
-nmbd
-touch /V/conf/smb.conf /var/log/samba/smb.log
-tail -F /var/log/samba/smb.log &
-exec smbd --configfile $CONF --no-process-group --foreground
+rm -rf /volume/db/msg.sock/
+exec smbd --debug-stdout --no-process-group --foreground --configfile $CONF
