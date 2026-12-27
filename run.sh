@@ -1,6 +1,6 @@
 #!/bin/sh
-mkdir -p /volume/data /volume/db /volume/log $(dirname "$CONF")
-chmod -R 777 /volume/data /volume/db /volume/log $(dirname "$CONF")
+mkdir -p /data /volume/db /volume/log $(dirname "$CONF")
+chmod -R 777 /data /volume/db /volume/log $(dirname "$CONF")
 
 adduser -D -H -s /sbin/nologin $ACCOUNT_NAME
 
