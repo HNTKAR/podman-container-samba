@@ -6,3 +6,4 @@ AutoUpdate=local
 PublishPort=44445:445
 EnvironmentFile=%h/podman/podman-container-samba/.env
 Mount=type=volume,source=samba.volume,destination=/volume
+Mount=type=bind,source=%h/podman/podman-container-samba/data,destination=/data
